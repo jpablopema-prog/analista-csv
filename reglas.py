@@ -353,13 +353,17 @@ def resumen_numerico(tabla, g, numericas=None):
         par = tabla[[x, y]].dropna()
         datos = {"n": len(par), f"correlación entre {x} y {y}": par[x].corr(par[y])}
     elif t == "linea":
-        regla, unidad = frecuencia(tabla[x])
-        serie = tabla.assign(_f=_fechas(tabla[x]).dt.floor(regla)).groupby("_f")[y].mean().dropna()
-        primero, ultimo = ("la primera hora", "la última hora") if unidad == "hora" else ("el primer día", "el último día")
-        datos = {f"promedio de {y} en {primero}": serie.iloc[0], f"promedio de {y} en {ultimo}": serie.iloc[-1],
-                 f"promedio más alto por {unidad}": serie.max(), f"promedio más bajo por {unidad}": serie.min()}
-        if grupo:
-            datos.update({f"promedio de {y} en {k}": v for k, v in tabla.groupby(grupo)[y].mean().items()})
+        lect = tabla.assign(_f=_fechas(tabla[x]), _v=pd.to_numeric(tabla[y], errors="coerce"))
+        lect = lect.dropna(subset=["_f", "_v"]).sort_values("_f")
+        datos = {"lecturas": len(lect), f"lectura más alta de {y}": lect["_v"].max(),
+                 f"lectura más baja de {y}": lect["_v"].min()}
+        if not grupo:
+            datos.update({f"primera lectura de {y}": lect["_v"].iloc[0], f"última lectura de {y}": lect["_v"].iloc[-1]})
+        else:
+            for k in lect[grupo].value_counts().head(8).index:
+                parte = lect[lect[grupo] == k]
+                datos[f"lectura más baja de {y} en {k}"] = parte["_v"].min()
+                datos[f"hora del día con {y} más baja en {k}"] = parte.groupby(parte["_f"].dt.hour)["_v"].mean().idxmin()
     else:                                   # correlación
         matriz = tabla[numericas or list(tabla.select_dtypes("number").columns)].corr()
         pares = [(a, b, matriz.loc[a, b]) for i, a in enumerate(matriz.columns) for b in matriz.columns[i + 1:]]

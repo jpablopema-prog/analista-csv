@@ -83,7 +83,7 @@ TIPOS_GRAFICO = {
     "caja": ("Comparar la distribución de una columna numérica, sola o por grupos", "x numérica; grupo categórica opcional"),
     "barras": ("Contar categorías o promediar un número por categoría", "x categórica; y numérica opcional"),
     "dispersion": ("Ver la relación entre dos columnas numéricas", "x numérica; y numérica; grupo categórica opcional"),
-    "linea": ("Ver cómo cambia un número en el tiempo (promedio por hora o por día)", "x fecha; y numérica; grupo categórica opcional"),
+    "linea": ("Ver cómo cambia un número en el tiempo, con cada lectura (sin promediar) en el rango completo", "x fecha; y numérica; grupo categórica opcional"),
     "correlacion": ("Ver qué columnas numéricas se mueven juntas", "sin columnas: usa todas las numéricas"),
 }
 
